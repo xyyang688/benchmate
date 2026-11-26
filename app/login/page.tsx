@@ -40,10 +40,10 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto mt-10 max-w-md">
-      <h1 className="mb-2 text-4xl font-semibold">Welcome back.</h1>
-      <p className="text-muted-foreground mb-6 text-sm">
+      <h1 className="font-display mb-2 text-4xl font-semibold text-gray-900">Welcome back</h1>
+      <p className="mb-6 text-sm text-gray-500">
         New here?{" "}
-        <Link href="/signup" className="text-foreground font-semibold underline underline-offset-4">
+        <Link href="/signup" className="text-brand hover:text-navy font-semibold">
           Create an account
         </Link>
       </p>
@@ -63,8 +63,8 @@ export default function LoginPage() {
             <Label htmlFor="password">Password</Label>
             <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          {error && <p className="text-destructive text-sm">{error}</p>}
-          <Button type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+          {error && <p className="text-red-600 text-sm">{error}</p>}
+          <Button type="submit" className="mt-2 w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
         </form>
       </Panel>
     </div>

@@ -21,7 +21,7 @@ export default function Page() {
 function LabForm() {
   const editId = Number(useSearchParams().get("edit")) || null;
   const existing = api.labs.byId.useQuery({ id: editId ?? 0 }, { enabled: editId !== null });
-  if (editId && !existing.data) return <p className="text-muted-foreground">Loading…</p>;
+  if (editId && !existing.data) return <p className="text-gray-500">Loading…</p>;
   const lab = existing.data;
   return (
     <LabFormInner
@@ -80,7 +80,7 @@ function LabFormInner({ editId, initial }: { editId: number | null; initial: Lab
             <Label htmlFor="web">Website (optional)</Label>
             <Input id="web" type="url" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://" />
           </div>
-          {error && <p className="text-destructive text-sm">{errorText(error)}</p>}
+          {error && <p className="text-red-600 text-sm">{errorText(error)}</p>}
           <div className="flex justify-between gap-2">
             <Button type="submit" disabled={pending}>{pending ? "Saving…" : editId ? "Save changes" : "Create lab"}</Button>
             {editId && (

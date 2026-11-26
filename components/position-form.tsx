@@ -73,8 +73,8 @@ export function PositionForm({
                 type="button"
                 onClick={() => setV({ ...v, compensation: c })}
                 className={cn(
-                  "flex-1 rounded-sm border px-2 py-2 text-xs font-semibold capitalize",
-                  v.compensation === c ? "bg-primary text-primary-foreground border-primary" : "bg-card",
+                  "flex-1 rounded-full border px-2 py-2 text-xs font-semibold capitalize transition-colors",
+                  v.compensation === c ? "bg-brand text-white border-brand" : "bg-white border-gray-200 text-gray-600 hover:border-brand/50",
                 )}
               >
                 {c}
@@ -103,7 +103,7 @@ export function PositionForm({
           ))}
         </div>
       </div>
-      {Boolean(error) && <p className="text-destructive text-sm">{errorText(error)}</p>}
+      {Boolean(error) && <p className="text-red-600 text-sm">{errorText(error)}</p>}
       <Button type="submit" disabled={pending}>{pending ? "Saving…" : submitLabel}</Button>
     </form>
   );

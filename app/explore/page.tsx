@@ -2,15 +2,14 @@
 
 import { useDeferredValue, useState } from "react";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Empty, PageTitle, PositionCard, TopicChip } from "@/components/bits";
 import { api } from "@/utils/trpc/api";
 import { cn } from "@/utils/cn";
 
 const comps = [
-  { value: null, label: "Any" },
+  { value: null, label: "All" },
   { value: "paid", label: "Paid" },
-  { value: "credit", label: "Credit" },
+  { value: "credit", label: "For credit" },
   { value: "volunteer", label: "Volunteer" },
 ] as const;
 
@@ -32,64 +31,56 @@ export default function ExplorePage() {
 
   return (
     <div>
-      <PageTitle kicker="The board" title="Open positions">
-        <span className="font-mono text-sm">{positions?.length ?? "–"} results</span>
-      </PageTitle>
+      <PageTitle title="Research Opportunities" subtitle="Browse open positions from labs across campus." />
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <aside className="flex flex-col gap-6">
-          <div className="relative">
-            <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" />
-            <Input
-              className="pl-8"
-              placeholder="Search title, lab, dept…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div>
-            <p className="mb-2 font-mono text-xs font-bold tracking-widest uppercase">Compensation</p>
-            <div className="flex flex-wrap gap-1.5">
-              {comps.map((c) => (
-                <button
-                  key={c.label}
-                  onClick={() => setCompensation(c.value)}
-                  className={cn(
-                    "rounded-sm border px-2.5 py-1 text-xs font-semibold",
-                    compensation === c.value ? "bg-primary text-primary-foreground border-primary" : "bg-card",
-                  )}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="mb-2 font-mono text-xs font-bold tracking-widest uppercase">Topics</p>
-            <div className="flex flex-wrap gap-1.5">
-              {topics?.map((t) => (
-                <TopicChip
-                  key={t.id}
-                  name={`${t.name} (${t.openCount})`}
-                  active={topicIds.includes(t.id)}
-                  onClick={() => toggleTopic(t.id)}
-                />
-              ))}
-              {topics?.length === 0 && <p className="text-muted-foreground text-xs">No topics yet.</p>}
-            </div>
-          </div>
-        </aside>
-
-        <div className="grid content-start gap-5 md:grid-cols-2">
-          {positions?.map((p) => <PositionCard key={p.id} p={p} />)}
-          {isLoading && <p className="text-muted-foreground text-sm">Loading…</p>}
-          {positions?.length === 0 && (
-            <div className="md:col-span-2">
-              <Empty>No positions match those filters.</Empty>
-            </div>
-          )}
+      <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+        <div className="relative">
+          <Search className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-gray-400" />
+          <input
+            className="focus:border-brand focus:ring-brand/20 h-12 w-full rounded-full border border-gray-200 bg-gray-50 pr-4 pl-12 text-sm outline-none focus:bg-white focus:ring-4"
+            placeholder="Search by title, lab, or department…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm font-medium text-gray-500">Type</span>
+          {comps.map((c) => (
+            <button
+              key={c.label}
+              onClick={() => setCompensation(c.value)}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                compensation === c.value ? "bg-brand text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200",
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+        {topics && topics.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-medium text-gray-500">Topics</span>
+            {topics.map((t) => (
+              <TopicChip
+                key={t.id}
+                name={`${t.name} · ${t.openCount}`}
+                active={topicIds.includes(t.id)}
+                onClick={() => toggleTopic(t.id)}
+              />
+            ))}
+          </div>
+        )}
       </div>
+
+      <p className="mb-4 text-sm text-gray-500">
+        {positions ? `${positions.length} position${positions.length === 1 ? "" : "s"} found` : " "}
+      </p>
+      <div className="grid gap-6 md:grid-cols-2">
+        {positions?.map((p) => <PositionCard key={p.id} p={p} />)}
+      </div>
+      {isLoading && <p className="text-sm text-gray-500">Loading…</p>}
+      {positions?.length === 0 && <Empty>No positions match those filters.</Empty>}
     </div>
   );
 }

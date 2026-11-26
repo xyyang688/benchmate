@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FlaskConical, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { FlaskConical, LogOut, UserRound } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { createSupabaseComponentClient } from "@/utils/supabase/clients/component";
 import { api } from "@/utils/trpc/api";
 import { cn } from "@/utils/cn";
-
-const links = [
-  { href: "/explore", label: "Positions" },
-  { href: "/labs", label: "Labs" },
-];
 
 export default function Header() {
   const supabase = createSupabaseComponentClient();
@@ -27,78 +29,110 @@ export default function Header() {
     router.refresh();
   };
 
-  const nav = me ? [...links, { href: "/dashboard", label: "My desk" }] : links;
+  const nav = [
+    ...(me ? [{ href: "/dashboard", label: "Dashboard" }] : []),
+    { href: "/explore", label: "Opportunities" },
+    { href: "/labs", label: "Labs" },
+    ...(me ? [{ href: "/profile", label: "Profile" }] : []),
+  ];
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header className="border-foreground/80 bg-background/90 sticky top-0 z-20 border-b-2 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="bg-primary text-primary-foreground grid size-8 place-items-center rounded-sm">
-            <FlaskConical className="size-4" />
-          </span>
-          <span className="font-display text-xl font-semibold">Benchmate</span>
-        </Link>
-
-        <nav className="hidden items-center gap-1 sm:flex">
-          {nav.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
+    <nav className="fixed top-0 right-0 left-0 z-50 border-b border-gray-200 bg-white">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <Link href={me ? "/dashboard" : "/"} className="flex items-center gap-2 transition-opacity hover:opacity-80">
+            <span className="from-brand to-navy grid size-9 place-items-center rounded-xl bg-gradient-to-br text-white">
+              <FlaskConical className="size-5" />
+            </span>
+            <span className="text-navy hidden text-xl font-semibold sm:inline">Benchmate</span>
+          </Link>
+          {me && (
+            <span
               className={cn(
-                "rounded-sm px-3 py-1.5 text-sm font-semibold transition-colors",
-                pathname.startsWith(l.href)
-                  ? "bg-foreground text-background"
-                  : "hover:bg-secondary",
+                "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                me.role === "pi" ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700",
               )}
             >
-              {l.label}
+              {me.role === "pi" ? "PI" : "Student"}
+            </span>
+          )}
+        </div>
+
+        <div className="hidden items-center gap-1 md:flex">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                isActive(item.href)
+                  ? "text-brand bg-brand/10"
+                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+              )}
+            >
+              {item.label}
             </Link>
           ))}
-        </nav>
+        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {isLoading ? null : me ? (
-            <>
-              <Link
-                href="/profile"
-                className="hidden text-right text-sm leading-tight md:block"
-              >
-                <span className="block font-semibold">{me.name}</span>
-                <span className="text-muted-foreground text-xs uppercase tracking-wider">
-                  {me.role === "pi" ? "Principal investigator" : "Student"}
-                </span>
-              </Link>
-              <Button variant="ghost" size="icon" onClick={signOut} title="Sign out">
-                <LogOut />
-              </Button>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="from-brand to-navy grid size-9 place-items-center rounded-full bg-gradient-to-br text-sm font-semibold text-white outline-none">
+                {me.name
+                  .split(" ")
+                  .filter((w) => w && !w.endsWith("."))
+                  .map((w) => w[0])
+                  .slice(0, 2)
+                  .join("")
+                  .toUpperCase()}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52 rounded-xl">
+                <DropdownMenuLabel>
+                  <p className="font-semibold">{me.name}</p>
+                  <p className="text-xs font-normal text-gray-500">
+                    {me.role === "pi" ? "Principal investigator" : "Student"}
+                  </p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/profile")}>
+                  <UserRound /> Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={signOut}>
+                  <LogOut /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost" asChild>
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">Join</Link>
-              </Button>
+              <Link href="/login" className="hover:text-brand text-sm font-semibold text-gray-700">
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="bg-brand hover:bg-navy rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors duration-200"
+              >
+                Get started
+              </Link>
             </>
           )}
         </div>
       </div>
-      {/* Mobile nav */}
-      <nav className="flex gap-1 overflow-x-auto px-4 pb-2 sm:hidden">
-        {nav.map((l) => (
+      <div className="flex gap-1 overflow-x-auto border-t border-gray-100 px-4 py-2 md:hidden">
+        {nav.map((item) => (
           <Link
-            key={l.href}
-            href={l.href}
+            key={item.href}
+            href={item.href}
             className={cn(
-              "rounded-sm px-3 py-1 text-sm font-semibold",
-              pathname.startsWith(l.href) ? "bg-foreground text-background" : "bg-secondary",
+              "shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium",
+              isActive(item.href) ? "text-brand bg-brand/10" : "text-gray-600",
             )}
           >
-            {l.label}
+            {item.label}
           </Link>
         ))}
-      </nav>
-    </header>
+      </div>
+    </nav>
   );
 }

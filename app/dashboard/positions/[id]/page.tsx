@@ -39,7 +39,7 @@ export default function ManagePositionPage() {
     },
   });
 
-  if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
+  if (isLoading) return <p className="text-gray-500">Loading…</p>;
   if (error || !data) return <p>{error?.message ?? "Not found."}</p>;
 
   const apps = data.applications.filter((a) => filter === "all" || a.status === filter);
@@ -55,14 +55,14 @@ export default function ManagePositionPage() {
         </div>
       </PageTitle>
 
-      <div className="mb-6 flex gap-1 border-b-2 border-foreground/80">
+      <div className="mb-6 flex gap-1 border-b border-gray-200">
         {(["applicants", "edit"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              "-mb-0.5 rounded-t-sm border-2 border-b-0 px-4 py-2 text-sm font-semibold capitalize",
-              tab === t ? "border-foreground/80 bg-card" : "border-transparent text-muted-foreground",
+              "-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+              tab === t ? "border-brand text-brand" : "border-transparent text-gray-500 hover:text-gray-900",
             )}
           >
             {t === "applicants" ? `Applicants (${data.applications.length})` : "Edit posting"}
@@ -78,8 +78,8 @@ export default function ManagePositionPage() {
                 key={s}
                 onClick={() => setFilter(s)}
                 className={cn(
-                  "rounded-sm border px-2.5 py-1 font-mono text-[11px] font-bold uppercase",
-                  filter === s ? "bg-foreground text-background" : "bg-card",
+                  "rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition-colors",
+                  filter === s ? "bg-brand text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200",
                 )}
               >
                 {s} ({s === "all" ? data.applications.length : data.applications.filter((a) => a.status === s).length})
@@ -138,26 +138,26 @@ function ApplicantCard({ a }: { a: Applicant }) {
     <Panel className={cn("grid gap-4 md:grid-cols-[1fr_300px]", withdrawn && "opacity-60")}>
       <div>
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-2xl font-semibold">{a.student.name}</h3>
+          <h3 className="text-lg font-bold text-gray-900">{a.student.name}</h3>
           <StatusStamp status={a.status} />
         </div>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-gray-500 text-sm">
           {[a.student.department, a.student.classYear && `Class of ${a.student.classYear}`].filter(Boolean).join(" · ") || "No details"}
           {" · applied "}
           {a.createdAt.toLocaleDateString()}
         </p>
-        <blockquote className="border-primary mt-3 border-l-4 pl-4 text-sm leading-relaxed whitespace-pre-line">
+        <blockquote className="mt-4 rounded-xl bg-gray-50 p-4 text-sm leading-relaxed whitespace-pre-line text-gray-700">
           {a.statement}
         </blockquote>
         {a.resumePath && (
-          <a href={resumeUrl(supabase, a.resumePath)} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold underline">
+          <a href={resumeUrl(supabase, a.resumePath)} target="_blank" rel="noreferrer" className="text-brand hover:text-navy mt-3 inline-flex items-center gap-1 text-sm font-semibold">
             <FileText className="size-4" /> Resume (PDF)
           </a>
         )}
       </div>
       {!withdrawn && (
-        <div className="flex flex-col gap-2 md:border-l md:border-dashed md:pl-4">
-          <p className="font-mono text-[10px] font-bold tracking-widest uppercase">Move to</p>
+        <div className="flex flex-col gap-2 md:border-l md:border-gray-100 md:pl-6">
+          <p className="text-sm font-medium text-gray-500">Update status</p>
           <div className="grid grid-cols-2 gap-1.5">
             {REVIEW_STATES.map((s) => (
               <Button

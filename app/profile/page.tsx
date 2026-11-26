@@ -15,7 +15,7 @@ type Me = NonNullable<RouterOutputs["profiles"]["me"]>;
 
 export default function ProfilePage() {
   const { data: me } = api.profiles.me.useQuery();
-  if (!me) return <p className="text-muted-foreground">Loading…</p>;
+  if (!me) return <p className="text-gray-500">Loading…</p>;
   return <ProfileEditor me={me} />;
 }
 
@@ -88,24 +88,24 @@ function ProfileEditor({ me }: { me: Me }) {
               <Label htmlFor="bio">{isStudent ? "About you & research interests" : "Bio"}</Label>
               <Textarea id="bio" rows={6} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
             </div>
-            {update.error && <p className="text-destructive text-sm">{errorText(update.error)}</p>}
+            {update.error && <p className="text-red-600 text-sm">{errorText(update.error)}</p>}
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={update.isPending}>{update.isPending ? "Saving…" : "Save profile"}</Button>
-              {saved && <span className="text-primary text-sm font-semibold">Saved ✓</span>}
+              {saved && <span className="text-sm font-semibold text-green-600">Saved ✓</span>}
             </div>
           </form>
         </Panel>
 
         {isStudent && (
           <Panel className="flex flex-col gap-3 self-start">
-            <h2 className="text-xl font-semibold">Resume</h2>
-            <p className="text-muted-foreground text-sm">
+            <h2 className="text-lg font-bold text-gray-900">Resume</h2>
+            <p className="text-gray-500 text-sm">
               Attached to every new application. PDF, up to 5 MB.
             </p>
             {me.resumePath ? (
-              <div className="bg-secondary flex items-center gap-2 rounded-sm p-3 text-sm">
+              <div className="flex items-center gap-2 rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
                 <FileText className="size-4" />
-                <a href={resumeUrl(supabase, me.resumePath)} target="_blank" rel="noreferrer" className="flex-1 font-semibold underline">
+                <a href={resumeUrl(supabase, me.resumePath)} target="_blank" rel="noreferrer" className="text-brand flex-1 font-semibold">
                   View current resume
                 </a>
                 <Button variant="ghost" size="icon" title="Remove" onClick={() => setResume.mutate({ resumePath: null })}>
@@ -113,13 +113,13 @@ function ProfileEditor({ me }: { me: Me }) {
                 </Button>
               </div>
             ) : (
-              <p className="text-sm italic">No resume uploaded.</p>
+              <p className="text-sm text-gray-400">No resume uploaded yet.</p>
             )}
             <input ref={fileRef} type="file" accept="application/pdf" hidden onChange={(e) => onFile(e.target.files?.[0])} />
             <Button variant="outline" disabled={uploading} onClick={() => fileRef.current?.click()}>
               <Upload /> {uploading ? "Uploading…" : me.resumePath ? "Replace PDF" : "Upload PDF"}
             </Button>
-            {uploadError && <p className="text-destructive text-sm">{uploadError}</p>}
+            {uploadError && <p className="text-red-600 text-sm">{uploadError}</p>}
           </Panel>
         )}
       </div>

@@ -56,10 +56,10 @@ export default function SignUpPage() {
 
   return (
     <div className="mx-auto mt-6 max-w-lg">
-      <h1 className="mb-2 text-4xl font-semibold">Pull up a stool.</h1>
-      <p className="text-muted-foreground mb-6 text-sm">
+      <h1 className="font-display mb-2 text-4xl font-semibold text-gray-900">Create your account</h1>
+      <p className="mb-6 text-sm text-gray-500">
         Already have an account?{" "}
-        <Link href="/login" className="text-foreground font-semibold underline underline-offset-4">
+        <Link href="/login" className="text-brand hover:text-navy font-semibold">
           Sign in
         </Link>
       </p>
@@ -79,13 +79,13 @@ export default function SignUpPage() {
                 disabled={registered}
                 onClick={() => setRole(value)}
                 className={cn(
-                  "flex flex-col items-start gap-1 rounded-md border-2 p-3 text-left transition-colors",
-                  role === value ? "border-primary bg-primary/10" : "border-border hover:border-foreground",
+                  "flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-colors",
+                  role === value ? "border-brand bg-brand/5 ring-2 ring-brand/20" : "border-gray-200 hover:border-brand/50",
                 )}
               >
-                <Icon className="text-primary size-5" />
+                <Icon className="text-brand size-5" />
                 <span className="font-semibold">{label}</span>
-                <span className="text-muted-foreground text-xs">{hint}</span>
+                <span className="text-gray-500 text-xs">{hint}</span>
               </button>
             ))}
           </div>
@@ -101,8 +101,8 @@ export default function SignUpPage() {
             <Label htmlFor="password">Password</Label>
             <Input id="password" type="password" minLength={6} required disabled={registered} value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          {error && <p className="text-destructive text-sm">{error}</p>}
-          <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create account"}</Button>
+          {error && <p className="text-red-600 text-sm">{error}</p>}
+          <Button type="submit" className="mt-2 w-full" disabled={busy}>{busy ? "Creating…" : "Create account"}</Button>
         </form>
       </Panel>
     </div>
