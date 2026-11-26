@@ -14,7 +14,7 @@ and track every application's status in one place. PIs review applicants in a si
 | 2 | Lab & position posting | PIs create labs and post positions with hours, compensation and topic tags; open/close and edit them. | PI | One central place to advertise openings instead of mass emails. |
 | 3 | Search & filter board | Keyword search plus topic and compensation filters over all open positions; lab directory. | Student (also public visitors) | Discover labs that match their interests without knowing whom to email. |
 | 4 | Apply with resume | Students upload a PDF resume to their profile once; it is attached when they apply with a statement. | Student | Low-friction, consistent applications. |
-| 5 | Application tracking | Student "desk" shows each application on a progress rail; withdraw any time. | Student | Know where every application stands. |
+| 5 | Application tracking | Student dashboard shows each application on a step-by-step progress tracker (submitted → under review → interview → accepted); withdraw any time. | Student | Know where every application stands. |
 | 6 | Applicant review pipeline | PI sees all applicants per position, filters by stage, opens resumes, moves them through stages and leaves notes. | PI | Evaluate candidates efficiently. |
 | 7 | Bookmarks | Save positions to compare later. | Student | Shortlist before applying. |
 
