@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { GraduationCap, Microscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,18 +18,57 @@ const roles = [
 ] as const;
 
 export default function SignUpPage() {
+  // useSearchParams needs a Suspense boundary so the page can still be prerendered.
+  return (
+    <Suspense>
+      <SignUpForm />
+    </Suspense>
+  );
+}
+
+function SignUpForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const supabase = createSupabaseComponentClient();
   const apiUtils = api.useUtils();
   const createProfile = api.profiles.create.useMutation();
 
-  const [role, setRole] = useState<"student" | "pi">("student");
+  // "I run a lab" on the home page links here with ?role=pi.
+  const [role, setRole] = useState<"student" | "pi">(
+    searchParams.get("role") === "pi" ? "pi" : "student",
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [registered, setRegistered] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // True when the visitor already has a login but never finished creating a profile.
+  const [resuming, setResuming] = useState(false);
+
+  // If a session already exists (sign-up was interrupted before the profile was
+  // created), skip the auth step and only ask for the name and role. If the
+  // session belongs to an account that no longer exists, clear it.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) return;
+      const { data, error } = await supabase.auth.getUser();
+      if (cancelled) return;
+      if (error || !data.user) {
+        await supabase.auth.signOut({ scope: "local" });
+        return;
+      }
+      setEmail(data.user.email ?? "");
+      setRegistered(true);
+      setResuming(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const signUp = async () => {
     setBusy(true);
@@ -64,6 +103,11 @@ export default function SignUpPage() {
         </Link>
       </p>
       <Panel>
+        {resuming && (
+          <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            You are signed in, but your profile was never created. Pick a role and enter your name to finish.
+          </p>
+        )}
         <form
           className="flex flex-col gap-4"
           onSubmit={(e) => {
@@ -76,7 +120,7 @@ export default function SignUpPage() {
               <button
                 key={value}
                 type="button"
-                disabled={registered}
+                disabled={registered && !resuming}
                 onClick={() => setRole(value)}
                 className={cn(
                   "flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-colors",
@@ -102,7 +146,7 @@ export default function SignUpPage() {
             <Input id="password" type="password" minLength={6} required disabled={registered} value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           {error && <p className="text-red-600 text-sm">{error}</p>}
-          <Button type="submit" className="mt-2 w-full" disabled={busy}>{busy ? "Creating…" : "Create account"}</Button>
+          <Button type="submit" className="mt-2 w-full" disabled={busy}>{busy ? "Creating…" : resuming ? "Finish setup" : "Create account"}</Button>
         </form>
       </Panel>
     </div>

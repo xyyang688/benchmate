@@ -11,11 +11,13 @@ import {
   StatusRail,
   StatusStamp,
 } from "@/components/bits";
+import FinishSetup from "@/components/finish-setup";
 import { api } from "@/utils/trpc/api";
 
 export default function DashboardPage() {
   const { data: me, isLoading } = api.profiles.me.useQuery();
-  if (isLoading || !me) return <p className="text-gray-500">Loading…</p>;
+  if (isLoading) return <p className="text-gray-500">Loading…</p>;
+  if (!me) return <FinishSetup />;
   return me.role === "pi" ? <PiDashboard name={me.name} /> : <StudentDashboard name={me.name} />;
 }
 
@@ -92,7 +94,7 @@ function PiDashboard({ name }: { name: string }) {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Labs" value={labs?.length ?? 0} note="Under your management" />
         <StatCard label="Open Positions" value={positions.filter((p) => p.isOpen).length} note={`${positions.length} total`} />
-        <StatCard label="Applicants" value={live.length} note="Across all positions" />
+        <StatCard label="Applications" value={live.length} note="Across all positions" />
         <StatCard label="New to Review" value={fresh} note={fresh ? "Waiting for your review" : "All caught up"} tone={fresh ? "negative" : "positive"} />
       </div>
 

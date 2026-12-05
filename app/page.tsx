@@ -39,7 +39,7 @@ export default function Landing() {
             </Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
-            <Link href={me ? "/dashboard" : "/signup"}>{me ? "Go to dashboard" : "I run a lab"}</Link>
+            <Link href={me ? "/dashboard" : "/signup?role=pi"}>{me ? "Go to dashboard" : "I run a lab"}</Link>
           </Button>
         </div>
         <div className="mt-12 flex justify-center gap-10 text-sm text-gray-500">

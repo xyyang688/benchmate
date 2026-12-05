@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PageTitle, Panel, errorText } from "@/components/bits";
+import FinishSetup from "@/components/finish-setup";
 import { createSupabaseComponentClient } from "@/utils/supabase/clients/component";
 import { resumeUrl, uploadResumeToSupabase } from "@/utils/supabase/storage";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
@@ -14,8 +15,9 @@ import { api, type RouterOutputs } from "@/utils/trpc/api";
 type Me = NonNullable<RouterOutputs["profiles"]["me"]>;
 
 export default function ProfilePage() {
-  const { data: me } = api.profiles.me.useQuery();
-  if (!me) return <p className="text-gray-500">Loading…</p>;
+  const { data: me, isLoading } = api.profiles.me.useQuery();
+  if (isLoading) return <p className="text-gray-500">Loading…</p>;
+  if (!me) return <FinishSetup />;
   return <ProfileEditor me={me} />;
 }
 
